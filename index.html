@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Otto Ninja by RWBD — Build, Program, Play | ৳2350</title>
+<meta name="description" content="Otto Ninja: an ESP32-based robot kit from Roboworld BD. No soldering, plug & play, video tutorial included. Learn programming and robotics by building a robot that walks, dances, and avoids obstacles." />
+
+<!-- ============================================================
+     META PIXEL — replace YOUR_PIXEL_ID below with your real Pixel ID
+     Get it from: Meta Events Manager > Data Sources > your Pixel
+============================================================= -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', 'YOUR_PIXEL_ID');
+fbq('track', 'PageView');
+</script>
+
+<!-- Tailwind (CDN build — fine for GitHub Pages / static sites) -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          ink: "#0B0B0F",
+          paper: "#FFFFFF",
+          cloud: "#F4F6FB",
+          brand: {
+            blue: "#1645EB",
+            blueDark: "#0F2FAE",
+            blueTint: "#EAF0FF",
+          },
+          circuit: {
+            orange: "#FF7A1A",
+            orangeDark: "#E4650A",
+          },
+        },
+        fontFamily: {
+          display: ["Baloo 2", "sans-serif"],
+          body: ["Inter", "sans-serif"],
+          mono: ["JetBrains Mono", "monospace"],
+        },
+        borderRadius: {
+          xl2: "1.5rem",
+        },
+      },
+    },
+  };
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; background: #FFFFFF; }
+  .font-display { font-family: 'Baloo 2', sans-serif; }
+  .font-mono-label { font-family: 'JetBrains Mono', monospace; letter-spacing: 0.08em; }
+
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(70px);
+    opacity: 0.5;
+    z-index: 0;
+  }
+
+  /* circuit-trace pattern used as a quiet background texture in the hero */
+  .circuit-bg {
+    background-image:
+      radial-gradient(circle at 20px 20px, rgba(22,69,235,0.10) 2px, transparent 2px),
+      linear-gradient(rgba(22,69,235,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(22,69,235,0.06) 1px, transparent 1px);
+    background-size: 40px 40px, 40px 40px, 40px 40px;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-16px); }
+  }
+  .float { animation: float 4.5s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) {
+    .float { animation: none; }
+    html { scroll-behavior: auto; }
+  }
+
+  details > summary { list-style: none; cursor: pointer; }
+  details > summary::-webkit-details-marker { display: none; }
+  details[open] .faq-chevron { transform: rotate(180deg); }
+
+  :focus-visible {
+    outline: 3px solid #1645EB;
+    outline-offset: 2px;
+  }
+</style>
+</head>
+
+<body class="bg-paper text-ink antialiased">
+
+<!-- ============ NAV ============ -->
+<header class="fixed top-0 inset-x-0 z-50 bg-white/90 backdrop-blur border-b border-ink/8">
+  <div class="max-w-6xl mx-auto px-5 md:px-8 h-16 flex items-center justify-between">
+    <a href="#home" class="flex items-center">
+      <img src="images/logo-wordmark.png" alt="Roboworld BD — Everything you need for Robotics" class="h-8 md:h-9 w-auto" />
+    </a>
+    <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-ink/70">
+      <a href="#why" class="hover:text-brand-blue transition">Why Otto Ninja</a>
+      <a href="#included" class="hover:text-brand-blue transition">What's Included</a>
+      <a href="#reviews" class="hover:text-brand-blue transition">Reviews</a>
+      <a href="#faq" class="hover:text-brand-blue transition">FAQ</a>
+    </nav>
+    <a href="#order" class="bg-circuit-orange text-white font-display font-semibold text-sm px-5 py-2.5 rounded-full hover:bg-circuit-orangeDark transition shadow-sm">
+      Buy Now
+    </a>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section id="home" class="relative pt-28 pb-16 md:pt-36 md:pb-24 overflow-hidden circuit-bg">
+  <div class="blob w-80 h-80 bg-brand-blueTint -top-10 -right-10"></div>
+
+  <div class="relative max-w-6xl mx-auto px-5 md:px-8 grid md:grid-cols-2 gap-10 items-center">
+
+    <!-- product image -->
+    <div class="relative flex justify-center order-1 md:order-2">
+      <div class="float">
+        <img src="images/otto-front.png" alt="Otto Ninja robot kit by Roboworld BD" class="w-64 md:w-80 drop-shadow-2xl" />
+      </div>
+      <div class="absolute -top-2 right-4 md:right-10 bg-white rounded-2xl shadow-lg px-3 py-2 text-xs font-semibold rotate-3 border border-ink/5">
+        ESP32 · Plug & Play ⚡
+      </div>
+    </div>
+
+    <div class="order-2 md:order-1">
+      <span class="inline-flex items-center gap-2 bg-brand-blueTint text-brand-blueDark font-mono-label text-xs font-medium px-3 py-1.5 rounded-full uppercase">
+        RWBD · Robot Kit
+      </span>
+      <h1 class="font-display font-extrabold text-4xl md:text-5xl leading-[1.08] mt-5 text-ink">
+        Otto Ninja <span class="align-middle">🤖</span>
+      </h1>
+      <p class="font-display font-semibold text-xl md:text-2xl text-brand-blue mt-1">
+        Build · Program · Play
+      </p>
+
+      <div class="flex items-center gap-2 mt-4 text-sm">
+        <span class="text-circuit-orange tracking-tight">★★★★★</span>
+        <span class="text-ink/60">Loved by students &amp; makers</span>
+      </div>
+
+      <p class="font-display font-bold text-3xl mt-5">৳2,350</p>
+
+      <ul class="mt-5 grid grid-cols-2 gap-x-4 gap-y-2 text-sm font-medium text-ink/75">
+        <li class="flex items-center gap-2"><span class="text-brand-blue">✔</span> No Soldering</li>
+        <li class="flex items-center gap-2"><span class="text-brand-blue">✔</span> Plug &amp; Play</li>
+        <li class="flex items-center gap-2"><span class="text-brand-blue">✔</span> ESP32 Based</li>
+        <li class="flex items-center gap-2"><span class="text-brand-blue">✔</span> Video Tutorial Included</li>
+      </ul>
+
+      <a href="#order" class="mt-8 inline-flex items-center justify-center bg-circuit-orange text-white font-display font-bold text-lg px-9 py-4 rounded-full hover:bg-circuit-orangeDark transition shadow-lg shadow-circuit-orange/25">
+        Buy Now
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VIDEO DEMO ============ -->
+<section id="video" class="py-20 bg-cloud">
+  <div class="max-w-4xl mx-auto px-5 md:px-8 text-center">
+    <span class="font-mono-label text-xs text-brand-blue uppercase">See it move</span>
+    <h2 class="font-display font-bold text-3xl md:text-4xl mt-3">Video Demo</h2>
+    <div class="mt-8 rounded-xl2 overflow-hidden shadow-lg aspect-video bg-ink/5">
+      <!-- Replace VIDEO_ID with your real YouTube video ID -->
+      <iframe class="w-full h-full" src="https://www.youtube.com/embed/VIDEO_ID" title="Otto Ninja Demo" frameborder="0" allowfullscreen loading="lazy"></iframe>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WHY OTTO NINJA ============ -->
+<section id="why" class="py-20 bg-white">
+  <div class="max-w-6xl mx-auto px-5 md:px-8">
+    <div class="max-w-xl">
+      <span class="font-mono-label text-xs text-brand-blue uppercase">Why Otto Ninja?</span>
+      <h2 class="font-display font-bold text-3xl md:text-4xl mt-3">One robot, six things to master</h2>
+    </div>
+
+    <div class="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="p-6 rounded-xl2 border border-ink/8 hover:border-brand-blue/30 hover:shadow-md transition">
+        <div class="w-11 h-11 rounded-full bg-brand-blueTint flex items-center justify-center text-xl">💻</div>
+        <h3 class="font-display font-semibold text-lg mt-4">Learn Programming</h3>
+        <p class="text-sm text-ink/65 mt-2">Write and upload real code to a real ESP32 board — no simulator.</p>
+      </div>
+      <div class="p-6 rounded-xl2 border border-ink/8 hover:border-brand-blue/30 hover:shadow-md transition">
+        <div class="w-11 h-11 rounded-full bg-brand-blueTint flex items-center justify-center text-xl">⚙️</div>
+        <h3 class="font-display font-semibold text-lg mt-4">Learn Robotics</h3>
+        <p class="text-sm text-ink/65 mt-2">Servos, sensors, and structure — hands-on robotics fundamentals.</p>
+      </div>
+      <div class="p-6 rounded-xl2 border border-ink/8 hover:border-brand-blue/30 hover:shadow-md transition">
+        <div class="w-11 h-11 rounded-full bg-brand-blueTint flex items-center justify-center text-xl">🛑</div>
+        <h3 class="font-display font-semibold text-lg mt-4">Obstacle Avoid</h3>
+        <p class="text-sm text-ink/65 mt-2">Otto Ninja senses what's in front of it and reroutes on its own.</p>
+      </div>
+      <div class="p-6 rounded-xl2 border border-ink/8 hover:border-brand-blue/30 hover:shadow-md transition">
+        <div class="w-11 h-11 rounded-full bg-brand-blueTint flex items-center justify-center text-xl">📶</div>
+        <h3 class="font-display font-semibold text-lg mt-4">Bluetooth Control</h3>
+        <p class="text-sm text-ink/65 mt-2">Drive Otto Ninja straight from your phone over Bluetooth.</p>
+      </div>
+      <div class="p-6 rounded-xl2 border border-ink/8 hover:border-brand-blue/30 hover:shadow-md transition">
+        <div class="w-11 h-11 rounded-full bg-brand-blueTint flex items-center justify-center text-xl">🚶</div>
+        <h3 class="font-display font-semibold text-lg mt-4">Walking</h3>
+        <p class="text-sm text-ink/65 mt-2">Two-legged locomotion, programmed and tuned by you.</p>
+      </div>
+      <div class="p-6 rounded-xl2 border border-ink/8 hover:border-brand-blue/30 hover:shadow-md transition">
+        <div class="w-11 h-11 rounded-full bg-brand-blueTint flex items-center justify-center text-xl">🕺</div>
+        <h3 class="font-display font-semibold text-lg mt-4">Dancing</h3>
+        <p class="text-sm text-ink/65 mt-2">Preloaded dance routines, plus room to write your own.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WHAT'S INCLUDED ============ -->
+<section id="included" class="py-20 bg-cloud">
+  <div class="max-w-6xl mx-auto px-5 md:px-8 grid md:grid-cols-2 gap-12 items-center">
+    <img src="images/otto-detail.png" alt="Otto Ninja robot components close-up" class="w-full max-w-sm mx-auto drop-shadow-xl" />
+    <div>
+      <span class="font-mono-label text-xs text-brand-blue uppercase">In the box</span>
+      <h2 class="font-display font-bold text-3xl md:text-4xl mt-3">What's Included?</h2>
+      <ul class="mt-6 grid grid-cols-2 gap-y-4 text-ink/75 text-sm">
+        <li class="flex items-center gap-2">📦 Robot Parts</li>
+        <li class="flex items-center gap-2">📦 ESP32 Board</li>
+        <li class="flex items-center gap-2">📦 Battery Holder</li>
+        <li class="flex items-center gap-2">📦 Servo Motors</li>
+        <li class="flex items-center gap-2">📦 Video Tutorial</li>
+        <li class="flex items-center gap-2">📦 Source Code</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CUSTOMER REVIEWS ============ -->
+<section id="reviews" class="py-20 bg-white">
+  <div class="max-w-6xl mx-auto px-5 md:px-8">
+    <div class="max-w-xl mx-auto text-center">
+      <span class="font-mono-label text-xs text-brand-blue uppercase">Customer Reviews</span>
+      <h2 class="font-display font-bold text-3xl md:text-4xl mt-3 text-circuit-orange">★★★★★</h2>
+    </div>
+    <div class="mt-10 grid md:grid-cols-3 gap-6">
+      <div class="bg-cloud rounded-xl2 p-6 border border-ink/8">
+        <p class="text-circuit-orange text-sm">★★★★★</p>
+        <p class="text-sm text-ink/70 mt-2">"Built it in an afternoon with the video tutorial. My first real robotics project that actually walks."</p>
+        <p class="font-display font-semibold text-sm mt-4">— Tanvir, university student</p>
+      </div>
+      <div class="bg-cloud rounded-xl2 p-6 border border-ink/8">
+        <p class="text-circuit-orange text-sm">★★★★★</p>
+        <p class="text-sm text-ink/70 mt-2">"No soldering was the real selling point for me. Plug and play, exactly as advertised."</p>
+        <p class="font-display font-semibold text-sm mt-4">— Mehjabin, hobbyist maker</p>
+      </div>
+      <div class="bg-cloud rounded-xl2 p-6 border border-ink/8">
+        <p class="text-circuit-orange text-sm">★★★★★</p>
+        <p class="text-sm text-ink/70 mt-2">"Used Otto Ninja for a school science fair project. Obstacle avoidance worked first try."</p>
+        <p class="font-display font-semibold text-sm mt-4">— Rakib, grade 10</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section id="faq" class="py-20 bg-cloud">
+  <div class="max-w-3xl mx-auto px-5 md:px-8">
+    <div class="text-center">
+      <span class="font-mono-label text-xs text-brand-blue uppercase">Questions</span>
+      <h2 class="font-display font-bold text-3xl md:text-4xl mt-3">Frequently Asked Questions</h2>
+    </div>
+    <div class="mt-10 space-y-3">
+      <details class="bg-white border border-ink/10 rounded-xl2 p-5">
+        <summary class="flex items-center justify-between font-semibold">
+          Do I need to know how to code already?
+          <span class="faq-chevron transition">⌄</span>
+        </summary>
+        <p class="text-sm text-ink/60 mt-3">No. The video tutorial and source code walk you through everything from zero, step by step.</p>
+      </details>
+      <details class="bg-white border border-ink/10 rounded-xl2 p-5">
+        <summary class="flex items-center justify-between font-semibold">
+          Is soldering required to assemble it?
+          <span class="faq-chevron transition">⌄</span>
+        </summary>
+        <p class="text-sm text-ink/60 mt-3">No soldering at all — Otto Ninja is fully plug-and-play with connectors included.</p>
+      </details>
+      <details class="bg-white border border-ink/10 rounded-xl2 p-5">
+        <summary class="flex items-center justify-between font-semibold">
+          What controls the robot — an app or Bluetooth?
+          <span class="faq-chevron transition">⌄</span>
+        </summary>
+        <p class="text-sm text-ink/60 mt-3">Otto Ninja connects over Bluetooth for manual control, and also runs its own programmed behaviors like obstacle avoidance and dancing.</p>
+      </details>
+      <details class="bg-white border border-ink/10 rounded-xl2 p-5">
+        <summary class="flex items-center justify-between font-semibold">
+          How long does delivery take?
+          <span class="faq-chevron transition">⌄</span>
+        </summary>
+        <p class="text-sm text-ink/60 mt-3">2–4 business days inside Dhaka, 4–7 business days nationwide.</p>
+      </details>
+      <details class="bg-white border border-ink/10 rounded-xl2 p-5">
+        <summary class="flex items-center justify-between font-semibold">
+          Can I pay on delivery?
+          <span class="faq-chevron transition">⌄</span>
+        </summary>
+        <p class="text-sm text-ink/60 mt-3">Yes, cash on delivery is available nationwide. Fill in the order form below to get started.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ORDER FORM ============ -->
+<section id="order" class="py-20 bg-ink text-white">
+  <div class="max-w-2xl mx-auto px-5 md:px-8">
+    <div class="text-center">
+      <span class="font-mono-label text-xs text-circuit-orange uppercase">Get Otto Ninja</span>
+      <h2 class="font-display font-bold text-3xl md:text-4xl mt-3">Order Form</h2>
+      <p class="text-white/60 mt-2 text-sm">৳2,350 · Cash on delivery available nationwide. We'll call to confirm before shipping.</p>
+    </div>
+
+    <form id="orderForm" class="mt-10 bg-white text-ink rounded-xl2 p-6 md:p-8 space-y-5">
+      <div class="grid sm:grid-cols-2 gap-5">
+        <div>
+          <label class="text-sm font-semibold" for="name">Name</label>
+          <input required id="name" name="name" type="text" placeholder="Your name"
+            class="mt-1.5 w-full border border-ink/15 rounded-lg px-4 py-2.5 focus:border-brand-blue outline-none" />
+        </div>
+        <div>
+          <label class="text-sm font-semibold" for="phone">Phone</label>
+          <input required id="phone" name="phone" type="tel" placeholder="01XXXXXXXXX"
+            class="mt-1.5 w-full border border-ink/15 rounded-lg px-4 py-2.5 focus:border-brand-blue outline-none" />
+        </div>
+      </div>
+
+      <div>
+        <label class="text-sm font-semibold" for="address">Address</label>
+        <textarea required id="address" name="address" rows="2" placeholder="House, road, area..."
+          class="mt-1.5 w-full border border-ink/15 rounded-lg px-4 py-2.5 focus:border-brand-blue outline-none"></textarea>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-5">
+        <div>
+          <label class="text-sm font-semibold" for="district">District</label>
+          <select required id="district" name="district"
+            class="mt-1.5 w-full border border-ink/15 rounded-lg px-4 py-2.5 focus:border-brand-blue outline-none bg-white">
+            <option value="">Select Your District</option>
+
+    <optgroup label="Dhaka Division">
+        <option value="Dhaka">Dhaka</option>
+        <option value="Faridpur">Faridpur</option>
+        <option value="Gazipur">Gazipur</option>
+        <option value="Gopalganj">Gopalganj</option>
+        <option value="Kishoreganj">Kishoreganj</option>
+        <option value="Madaripur">Madaripur</option>
+        <option value="Manikganj">Manikganj</option>
+        <option value="Munshiganj">Munshiganj</option>
+        <option value="Narayanganj">Narayanganj</option>
+        <option value="Narsingdi">Narsingdi</option>
+        <option value="Rajbari">Rajbari</option>
+        <option value="Shariatpur">Shariatpur</option>
+        <option value="Tangail">Tangail</option>
+    </optgroup>
+
+    <optgroup label="Chattogram Division">
+        <option value="Bandarban">Bandarban</option>
+        <option value="Brahmanbaria">Brahmanbaria</option>
+        <option value="Chandpur">Chandpur</option>
+        <option value="Chattogram">Chattogram</option>
+        <option value="Cumilla">Cumilla</option>
+        <option value="Cox's Bazar">Cox's Bazar</option>
+        <option value="Feni">Feni</option>
+        <option value="Khagrachhari">Khagrachhari</option>
+        <option value="Lakshmipur">Lakshmipur</option>
+        <option value="Noakhali">Noakhali</option>
+        <option value="Rangamati">Rangamati</option>
+    </optgroup>
+
+    <optgroup label="Rajshahi Division">
+        <option value="Bogura">Bogura</option>
+        <option value="Joypurhat">Joypurhat</option>
+        <option value="Naogaon">Naogaon</option>
+        <option value="Natore">Natore</option>
+        <option value="Chapai Nawabganj">Chapai Nawabganj</option>
+        <option value="Pabna">Pabna</option>
+        <option value="Rajshahi">Rajshahi</option>
+        <option value="Sirajganj">Sirajganj</option>
+    </optgroup>
+
+    <optgroup label="Khulna Division">
+        <option value="Bagerhat">Bagerhat</option>
+        <option value="Chuadanga">Chuadanga</option>
+        <option value="Jashore">Jashore</option>
+        <option value="Jhenaidah">Jhenaidah</option>
+        <option value="Khulna">Khulna</option>
+        <option value="Kushtia">Kushtia</option>
+        <option value="Magura">Magura</option>
+        <option value="Meherpur">Meherpur</option>
+        <option value="Narail">Narail</option>
+        <option value="Satkhira">Satkhira</option>
+    </optgroup>
+
+    <optgroup label="Barishal Division">
+        <option value="Barguna">Barguna</option>
+        <option value="Barishal">Barishal</option>
+        <option value="Bhola">Bhola</option>
+        <option value="Jhalokathi">Jhalokathi</option>
+        <option value="Patuakhali">Patuakhali</option>
+        <option value="Pirojpur">Pirojpur</option>
+    </optgroup>
+
+    <optgroup label="Sylhet Division">
+        <option value="Habiganj">Habiganj</option>
+        <option value="Moulvibazar">Moulvibazar</option>
+        <option value="Sunamganj">Sunamganj</option>
+        <option value="Sylhet">Sylhet</option>
+    </optgroup>
+
+    <optgroup label="Rangpur Division">
+        <option value="Dinajpur">Dinajpur</option>
+        <option value="Gaibandha">Gaibandha</option>
+        <option value="Kurigram">Kurigram</option>
+        <option value="Lalmonirhat">Lalmonirhat</option>
+        <option value="Nilphamari">Nilphamari</option>
+        <option value="Panchagarh">Panchagarh</option>
+        <option value="Rangpur">Rangpur</option>
+        <option value="Thakurgaon">Thakurgaon</option>
+    </optgroup>
+
+    <optgroup label="Mymensingh Division">
+        <option value="Jamalpur">Jamalpur</option>
+        <option value="Mymensingh">Mymensingh</option>
+        <option value="Netrokona">Netrokona</option>
+        <option value="Sherpur">Sherpur</option>
+    </optgroup>
+          </select>
+        </div>
+        <div>
+          <label class="text-sm font-semibold" for="quantity">Quantity</label>
+          <input required id="quantity" name="quantity" type="number" min="1" value="1"
+            class="mt-1.5 w-full border border-ink/15 rounded-lg px-4 py-2.5 focus:border-brand-blue outline-none" />
+        </div>
+      </div>
+
+      <div>
+        <label class="text-sm font-semibold" for="notes">Note (optional)</label>
+        <input id="notes" name="notes" type="text" placeholder="Delivery instructions, coupon code, etc."
+          class="mt-1.5 w-full border border-ink/15 rounded-lg px-4 py-2.5 focus:border-brand-blue outline-none" />
+      </div>
+
+      <button type="submit" id="submitBtn"
+        class="w-full bg-circuit-orange hover:bg-circuit-orangeDark text-white font-display font-bold text-lg py-3.5 rounded-full transition">
+        Place Order
+      </button>
+
+      <p id="formStatus" class="text-sm text-center hidden"></p>
+    </form>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="bg-ink text-white/50 py-10 text-sm">
+  <div class="max-w-6xl mx-auto px-5 md:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+    <div class="flex items-center gap-3">
+      <img src="images/logo-icon.png" alt="RWBD" class="h-8 w-8" />
+      <div>
+        <p class="text-white font-display font-semibold">Roboworld BD</p>
+        <p class="text-xs">Robotics Bangladesh</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-5">
+      <!-- Replace # with your real Facebook Page URL -->
+      <a href="#" target="_blank" rel="noopener" class="hover:text-white transition">Facebook</a>
+      <!-- Replace # with your real WhatsApp link, e.g. https://wa.me/8801XXXXXXXXX -->
+      <a href="#" target="_blank" rel="noopener" class="hover:text-white transition">WhatsApp</a>
+    </div>
+    <p>© <span id="year"></span> Roboworld BD. All rights reserved.</p>
+  </div>
+</footer>
+
+<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+<script src="script.js"></script>
+</body>
+</html>
