@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Otto Ninja — Phase 1 Landing Page
 
 A live, order-taking landing page for Otto Ninja (kids' learning robot), built with
@@ -200,3 +201,6 @@ You never need to touch GitHub Pages settings again after the first setup.
 - Discount coupon logic
 - Multiple product pages
 - SMS/WhatsApp order confirmation
+=======
+# rwbd_landing_page
+>>>>>>> d13edd699a213e9538bbc3eb7cd59c2b1f387825
